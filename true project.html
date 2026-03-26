@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Thời Khóa Biểu</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #74ebd5, #ACB6E5);
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: white;
+    }
+
+    .date-range {
+      text-align: center;
+      margin-bottom: 20px;
+      color: white;
+    }
+
+    .date-range input {
+      padding: 6px;
+      border-radius: 6px;
+      border: none;
+      margin: 0 5px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #4CAF50;
+      color: white;
+    }
+
+    input[type="text"] {
+      width: 70%;
+      border: none;
+      text-align: center;
+      background: transparent;
+    }
+
+    input[type="time"] {
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      padding: 3px;
+    }
+
+    .morning-title {
+      background-color: #FFF3CD;
+      font-weight: bold;
+      text-align: center;
+      padding: 10px;
+      border-radius: 10px 10px 0 0;
+    }
+
+    .afternoon-title {
+      background-color: #D1ECF1;
+      font-weight: bold;
+      text-align: center;
+      padding: 10px;
+      border-radius: 10px 10px 0 0;
+    }
+
+    .evening-title {
+      background-color: #E2D5F1;
+      font-weight: bold;
+      text-align: center;
+      padding: 10px;
+      border-radius: 10px 10px 0 0;
+    }
+
+    .cell-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .export {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    button {
+      padding: 10px 15px;
+      margin: 5px;
+      border: none;
+      border-radius: 8px;
+      background-color: #4CAF50;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+  </style>
+</head>
+<body>
+
+<h1>📚 Thời Khóa Biểu</h1>
+
+<div class="date-range">
+  <label>📅 Từ ngày:</label>
+  <input type="date" id="startDate">
+  <label>Đến ngày:</label>
+  <input type="date" id="endDate">
+</div>
+
+<div class="morning-title">☀️ Buổi Sáng (4 tiết)</div>
+<table>
+  <thead>
+    <tr>
+      <th>Tiết</th>
+      <th>Giờ</th>
+      <th>Thứ 2</th>
+      <th>Thứ 3</th>
+      <th>Thứ 4</th>
+      <th>Thứ 5</th>
+      <th>Thứ 6</th>
+      <th>Thứ 7</th>
+      <th>Chủ Nhật</th>
+    </tr>
+  </thead>
+  <tbody id="morning"></tbody>
+</table>
+
+<div class="afternoon-title">🌤️ Buổi Chiều (4 tiết)</div>
+<table>
+  <thead>
+    <tr>
+      <th>Tiết</th>
+      <th>Giờ</th>
+      <th>Thứ 2</th>
+      <th>Thứ 3</th>
+      <th>Thứ 4</th>
+      <th>Thứ 5</th>
+      <th>Thứ 6</th>
+      <th>Thứ 7</th>
+      <th>Chủ Nhật</th>
+    </tr>
+  </thead>
+  <tbody id="afternoon"></tbody>
+</table>
+
+<div class="evening-title">🌙 Buổi Tối (4 tiết)</div>
+<table>
+  <thead>
+    <tr>
+      <th>Tiết</th>
+      <th>Giờ</th>
+      <th>Thứ 2</th>
+      <th>Thứ 3</th>
+      <th>Thứ 4</th>
+      <th>Thứ 5</th>
+      <th>Thứ 6</th>
+      <th>Thứ 7</th>
+      <th>Chủ Nhật</th>
+    </tr>
+  </thead>
+  <tbody id="evening"></tbody>
+</table>
+
+<div class="export">
+  <button onclick="exportPDF()">📄 Xuất PDF</button>
+  <button onclick="exportWord()">📝 Xuất Word</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html-docx-js/0.4.1/html-docx.js"></script>
+
+<script>
+function createRow(period) {
+  let row = document.createElement("tr");
+
+  let periodCell = document.createElement("td");
+  periodCell.innerText = "Tiết " + period;
+  row.appendChild(periodCell);
+
+  let timeCell = document.createElement("td");
+  let timeInput = document.createElement("input");
+  timeInput.type = "time";
+  timeCell.appendChild(timeInput);
+  row.appendChild(timeCell);
+
+  for (let i = 0; i < 7; i++) {
+    let cell = document.createElement("td");
+
+    let wrapper = document.createElement("div");
+    wrapper.className = "cell-wrapper";
+
+    let input = document.createElement("input");
+    input.type = "text";
+    input.placeholder = "Hoạt động";
+
+    let checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+
+    wrapper.appendChild(input);
+    wrapper.appendChild(checkbox);
+    cell.appendChild(wrapper);
+
+    row.appendChild(cell);
+  }
+
+  return row;
+}
+
+function generate() {
+  const morning = document.getElementById("morning");
+  const afternoon = document.getElementById("afternoon");
+  const evening = document.getElementById("evening");
+
+  for (let i = 1; i <= 4; i++) {
+    morning.appendChild(createRow(i));
+  }
+
+  for (let i = 5; i <= 8; i++) {
+    afternoon.appendChild(createRow(i));
+  }
+
+  for (let i = 9; i <= 12; i++) {
+    evening.appendChild(createRow(i));
+  }
+}
+
+function exportPDF() {
+  html2pdf().from(document.body).save("thoi_khoa_bieu.pdf");
+}
+
+function exportWord() {
+  const content = document.body.innerHTML;
+  const converted = htmlDocx.asBlob(content);
+  saveAs(converted, "thoi_khoa_bieu.docx");
+}
+
+generate();
+</script>
+
+</body>
+</html>
